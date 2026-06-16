@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Trade Footprints — Dashboard</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    /* ===== ASK AI EMBEDDED WIDGET ===== */
+    #page-askai .page-inner { padding: 0; height: calc(100vh - var(--topbar-h) - 2px); display: flex; flex-direction: column; }
+    .askai-widget {
+      flex: 1; display: flex; flex-direction: column; overflow: hidden;
+      background: var(--bg-card); border: 1px solid var(--border-light);
+      border-radius: 0;
+    }
+    .askai-header {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+      background: linear-gradient(135deg,rgba(0,229,160,0.05) 0%,transparent 60%);
+    }
+    .askai-header-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--accent-dim); border: 1px solid rgba(0,229,160,0.2);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .askai-header-text h2 { font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0; }
+    .askai-header-text p  { font-size: 12px; color: var(--text-muted); margin: 2px 0 0; }
+    .askai-live-badge {
+      margin-left: auto; font-size: 11px; font-weight: 600;
+      color: var(--accent); background: var(--accent-dim);
+      border: 1px solid rgba(0,229,160,0.2);
+      border-radius: 20px; padding: 4px 10px;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .askai-live-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); animation: pulse-dot 2s infinite; }
+
+    .askai-chips { padding: 12px 16px 0; display: flex; flex-wrap: wrap; gap: 7px; flex-shrink: 0; }
+    .askai-chip {
+      background: transparent; border: 1px solid var(--border-light);
+      color: var(--text-secondary); font-size: 11.5px; font-family: var(--font-main);
+      padding: 5px 12px; border-radius: 20px; cursor: pointer; transition: all 0.15s;
+    }
+    .askai-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+    .askai-messages {
+      flex: 1; overflow-y: auto; padding: 16px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .askai-msg { display: flex; gap: 9px; align-items: flex-start; max-width: 88%; }
+    .askai-msg.bot { align-self: flex-start; }
+    .askai-msg.user { align-self: flex-end; flex-direction: row-reverse; }
+    .askai-av {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; margin-top: 2px;
+    }
+    .askai-msg.bot  .askai-av { background: var(--accent-dim); border: 1px solid rgba(0,229,160,0.22); }
+    .askai-msg.user .askai-av { background: var(--blue-dim); border: 1px solid rgba(61,158,255,0.22); }
+    .askai-bubble {
+      padding: 11px 15px; font-size: 13px; line-height: 1.7;
+      border: 1px solid var(--border);
+    }
+    .askai-msg.bot  .askai-bubble { background: var(--bg-card2); border-radius: 2px 12px 12px 12px; color: var(--text-primary); }
+    .askai-msg.user .askai-bubble { background: var(--blue-dim); border-color: rgba(61,158,255,0.18); border-radius: 12px 2px 12px 12px; color: var(--text-primary); }
+    .askai-bubble p { margin: 0; } .askai-bubble p+p { margin-top: 7px; }
+    .askai-bubble strong { color: var(--accent); font-weight: 600; }
+    .askai-dots { display: flex; gap: 4px; align-items: center; padding: 3px 0; }
+    .askai-dots span {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--accent); opacity: .45;
+      animation: askai-bounce 1.2s infinite;
+    }
+    .askai-dots span:nth-child(2) { animation-delay: .18s; }
+    .askai-dots span:nth-child(3) { animation-delay: .36s; }
+    @keyframes askai-bounce { 0%,80%,100%{transform:translateY(0);opacity:.4} 40%{transform:translateY(-5px);opacity:1} }
+
+    .askai-input-bar {
+      padding: 12px 14px; border-top: 1px solid var(--border);
+      display: flex; gap: 9px; align-items: center;
+      background: var(--bg-card); flex-shrink: 0;
+    }
+    .askai-input {
+      flex: 1; background: var(--bg-card2);
+      border: 1px solid var(--border-light);
+      border-radius: 10px; padding: 10px 14px;
+      font-size: 13px; font-family: var(--font-main);
+      color: var(--text-primary); outline: none;
+      transition: border-color .18s; resize: none; height: 42px;
+    }
+    .askai-input::placeholder { color: var(--text-muted); }
+    .askai-input:focus { border-color: rgba(0,229,160,0.45); }
+    .askai-send-btn {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: var(--accent); border: none;
+      color: #081009; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .15s; flex-shrink: 0; font-size: 16px;
+    }
+    .askai-send-btn:hover { background: #00c98c; transform: scale(1.06); }
+    .askai-send-btn:disabled { background: var(--bg-card2); color: var(--text-muted); cursor: not-allowed; transform: none; }
+    .askai-hint { padding: 0 14px 10px; font-size: 11px; color: var(--text-muted); text-align: center; flex-shrink: 0; }
+
+    /* ===== COPY TRADING % FEATURE ===== */
+    .copy-pct-row {
+      display: flex; align-items: center; gap: 10px; margin-top: 10px;
+      padding: 10px 12px; background: var(--bg-card); border-radius: 8px;
+      border: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .copy-pct-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; }
+    .copy-pct-select, .copy-pct-input {
+      background: var(--bg-card2); border: 1px solid var(--border-light);
+      color: var(--text-primary); padding: 6px 10px; border-radius: 7px;
+      font-size: 12.5px; font-family: var(--font-main); width: 90px;
+      outline: none; transition: border-color .18s;
+    }
+    .copy-pct-input { width: 72px; }
+    .copy-pct-select:focus, .copy-pct-input:focus { border-color: var(--accent); }
+    .start-copying-btn {
+      background: var(--accent); border: none; color: #0a0c10;
+      padding: 7px 18px; border-radius: 8px; cursor: pointer;
+      font-size: 12.5px; font-weight: 700; font-family: var(--font-main);
+      transition: all 0.18s; white-space: nowrap;
+    }
+    .start-copying-btn:hover { background: #00ffb3; }
+
+    /* ===== EXECUTE ORDER — Loss/Profit % ===== */
+    .order-sl-tp-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      margin-bottom: 14px; padding: 12px; background: var(--bg-card2);
+      border-radius: var(--radius); border: 1px solid var(--border);
+    }
+    .sltp-field { display: flex; flex-direction: column; gap: 4px; }
+    .sltp-label { font-size: 10px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+    .sltp-input {
+      background: var(--bg-card); border: 1px solid var(--border);
+      color: var(--text-primary); padding: 7px 10px; border-radius: 7px;
+      font-size: 13px; font-family: var(--font-mono); outline: none;
+      transition: border-color .18s; width: 100%;
+    }
+    .sltp-input.loss-input:focus  { border-color: var(--sell-color); }
+    .sltp-input.profit-input:focus { border-color: var(--accent); }
+    .sltp-hint { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+    /* status badges inside positions table */
+    .pos-status-target { background: var(--accent-dim); color: var(--accent); font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 4px; }
+    .pos-status-sl     { background: var(--sell-dim); color: var(--sell-color); font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+<script>
+  if (localStorage.getItem('tai_loggedin') !== '1') {
+    window.location.replace('login.html');
+  }
+</script>
+
+<!-- SIGNAL DETAIL MODAL -->
+<div class="modal-overlay" id="signalModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <span class="modal-ticker" id="modal-ticker">NIFTY</span>
+        <span class="modal-exchange" id="modal-exchange">NSE · Index</span>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span class="badge" id="modal-badge">BUY</span>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-stats-grid">
+        <div class="modal-stat"><span class="mstat-label">Entry Price</span><span class="mstat-val" id="modal-price">22,450.50</span></div>
+        <div class="modal-stat"><span class="mstat-label">Target</span><span class="mstat-val green" id="modal-target">23,100.00</span></div>
+        <div class="modal-stat"><span class="mstat-label">Stop Loss</span><span class="mstat-val red" id="modal-sl">22,050.00</span></div>
+        <div class="modal-stat"><span class="mstat-label">AI Confidence</span><span class="mstat-val green" id="modal-conf">92%</span></div>
+      </div>
+      <div class="modal-chart-wrap"><canvas id="modalChart" height="140"></canvas></div>
+      <div class="modal-analysis">
+        <div class="analysis-title">AI Analysis</div>
+        <p id="modal-analysis-text">Strong bullish momentum detected.</p>
+      </div>
+      <div class="modal-risk-row">
+        <span class="risk-label">Risk Level</span>
+        <div class="risk-bar-wrap"><div class="risk-bar" id="modal-risk-bar" style="left:25%"></div></div>
+        <div class="risk-ticks"><span>Low</span><span>Medium</span><span>High</span></div>
+      </div>
+      <div class="modal-qty-row">
+        <label class="modal-qty-label">Lots</label>
+        <div class="modal-qty-controls">
+          <button class="qty-btn" onclick="adjustQty(-1)">−</button>
+          <input type="number" class="qty-input" id="modal-qty" value="1" min="1" max="100" oninput="updateQtyCost()"/>
+          <button class="qty-btn" onclick="adjustQty(1)">+</button>
+        </div>
+        <span class="modal-qty-cost" id="modal-qty-cost">Cost: ₹0</span>
+      </div>
+      <!-- LOSS % / PROFIT % FIELDS -->
+      <div class="order-sl-tp-row">
+        <div class="sltp-field">
+          <span class="sltp-label">🛑 Loss % (Auto SQ-OFF)</span>
+          <input type="number" class="sltp-input loss-input" id="modal-loss-pct" placeholder="e.g. 2" min="0.1" max="100" step="0.1"/>
+          <span class="sltp-hint">Auto square-off if loss hits this %</span>
+        </div>
+        <div class="sltp-field">
+          <span class="sltp-label">🎯 Profit % (Auto SQ-OFF)</span>
+          <input type="number" class="sltp-input profit-input" id="modal-profit-pct" placeholder="e.g. 5" min="0.1" max="1000" step="0.1"/>
+          <span class="sltp-hint">Auto square-off if profit hits this %</span>
+        </div>
+      </div>
+      <button class="modal-action-btn buy-btn" id="modal-action-btn" onclick="executeOrder()">Execute BUY Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- MY PROFILE MODAL -->
+<div class="modal-overlay" id="profileModal">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-header">
+      <div><span class="modal-ticker" style="font-size:17px;">My Profile</span></div>
+      <button class="modal-close" onclick="closeProfileModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:22px;">
+        <div style="width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#00b37d);color:#0a0c10;font-weight:700;font-size:22px;display:flex;align-items:center;justify-content:center;">A</div>
+        <div><div style="font-size:17px;font-weight:700;color:var(--text-primary);" id="profileDisplayName">Arjun</div>
+          <div style="font-size:12px;color:var(--text-muted);" id="profileUserId">User ID: TF-2024-001</div></div>
+      </div>
+      <div class="modal-stats-grid" style="grid-template-columns:1fr 1fr;margin-bottom:18px;">
+        <div class="modal-stat"><span class="mstat-label">Email</span><span class="mstat-val" id="profileEmail" style="font-size:12px;font-family:var(--font-main);">arjun@tradeai.in</span></div>
+        <div class="modal-stat"><span class="mstat-label">Phone</span><span class="mstat-val" id="profilePhone" style="font-size:12px;font-family:var(--font-main);">+91 98765 43210</span></div>
+      </div>
+      <div style="background:var(--bg-card2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:8px;">
+        <div style="font-size:12px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">Change Password</div>
+        <div style="margin-bottom:10px;">
+          <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px;">Current Password</label>
+          <input type="password" class="settings-input" id="pwOld" placeholder="Current password" style="width:100%"/>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px;">New Password</label>
+          <input type="password" class="settings-input" id="pwNew" placeholder="New password (min 6 chars)" style="width:100%"/>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px;">Confirm New Password</label>
+          <input type="password" class="settings-input" id="pwConfirm" placeholder="Confirm new password" style="width:100%"/>
+        </div>
+        <div id="pwError" style="color:var(--sell-color);font-size:12px;margin-bottom:8px;display:none;"></div>
+        <div id="pwSuccess" style="color:var(--accent);font-size:12px;margin-bottom:8px;display:none;"></div>
+        <button class="settings-save-btn" onclick="changePassword()" style="width:100%;">Update Password</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION PANEL -->
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-header"><span>Notifications</span><button onclick="toggleNotif()" class="notif-close">✕</button></div>
+  <div class="notif-list" id="notifList">
+    <div class="notif-item unread"><div class="notif-dot"></div><div><p class="notif-title">NIFTY BUY Signal fired</p><p class="notif-time">2 min ago</p></div></div>
+    <div class="notif-item unread"><div class="notif-dot"></div><div><p class="notif-title">BTCUSD SELL confirmed at 85%</p><p class="notif-time">8 min ago</p></div></div>
+    <div class="notif-item"><div class="notif-dot inactive"></div><div><p class="notif-title">Rahul S. trade copied successfully</p><p class="notif-time">22 min ago</p></div></div>
+    <div class="notif-item"><div class="notif-dot inactive"></div><div><p class="notif-title">Portfolio up ₹3,516 today</p><p class="notif-time">1 hr ago</p></div></div>
+  </div>
+</div>
+
+<!-- PROFILE DROPDOWN -->
+<div class="profile-dropdown" id="profileDropdown">
+  <div class="pd-user">
+    <div class="pd-avatar">A</div>
+    <div><p class="pd-name" id="pdName">Arjun</p><p class="pd-email" id="pdEmail">arjun@tradeai.in</p></div>
+  </div>
+  <hr class="pd-hr"/>
+  <a class="pd-item" href="#" onclick="openProfileModal();return false;">My Profile</a>
+  <a class="pd-item" href="#" onclick="switchTab('settings',document.querySelector('[data-tab=settings]'));toggleProfile();return false;">Account Settings</a>
+  <hr class="pd-hr"/>
+  <a class="pd-item red" href="#" onclick="signOut();return false;">Sign Out</a>
+</div>
+
+<!-- APP LAYOUT -->
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <!-- LOGO UPDATED: black.png -->
+        <img src="black.png" alt="TF" style="width:32px;height:32px;object-fit:contain;border-radius:6px;"/>
+      </div>
+      <span class="logo-text">Trade Footprints</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item active" data-tab="overview" onclick="switchTab('overview',this)">
+        <svg class="nav-icon" viewBox="0 0 20 20"><rect x="2" y="2" width="7" height="7" rx="1.5" fill="currentColor" opacity="0.8"/><rect x="11" y="2" width="7" height="7" rx="1.5" fill="currentColor" opacity="0.5"/><rect x="2" y="11" width="7" height="7" rx="1.5" fill="currentColor" opacity="0.5"/><rect x="11" y="11" width="7" height="7" rx="1.5" fill="currentColor" opacity="0.5"/></svg>
+        Overview
+      </a>
+      <a class="nav-item" data-tab="signals" onclick="switchTab('signals',this)">
+        <svg class="nav-icon" viewBox="0 0 20 20"><path d="M3 15 L7 9 L11 12 L15 5 L17 8" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="5" r="1.5" fill="currentColor" opacity="0.7"/></svg>
+        Signals
+      </a>
+      <a class="nav-item" data-tab="copytrading" onclick="switchTab('copytrading',this)">
+        <svg class="nav-icon" viewBox="0 0 20 20"><circle cx="7" cy="7" r="3" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="15" cy="13" r="3" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M10 7 Q13 7 12 10" stroke="currentColor" stroke-width="1.4" fill="none" stroke-dasharray="2 2"/></svg>
+        Copy Trading
+      </a>
+      <a class="nav-item" data-tab="portfolio" onclick="switchTab('portfolio',this)">
+        <svg class="nav-icon" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M10 3 L10 10 L15 13" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+        Portfolio
+      </a>
+      <a class="nav-item" data-tab="analytics" onclick="switchTab('analytics',this)">
+        <svg class="nav-icon" viewBox="0 0 20 20"><rect x="3" y="12" width="3" height="5" rx="1" fill="currentColor" opacity="0.6"/><rect x="8" y="8" width="3" height="9" rx="1" fill="currentColor" opacity="0.8"/><rect x="13" y="4" width="3" height="13" rx="1" fill="currentColor"/></svg>
+        Analytics
+      </a>
+      <a class="nav-item" data-tab="alerts" onclick="switchTab('alerts',this)">
+        <svg class="nav-icon" viewBox="0 0 20 20"><path d="M10 2 C7 2 5 5 5 8 L5 13 L3 15 L17 15 L15 13 L15 8 C15 5 13 2 10 2Z" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M8 15 Q8 18 10 18 Q12 18 12 15" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+        Alerts
+        <span class="nav-badge" id="alertNavBadge" style="display:none">0</span>
+      </a>
+      <a class="nav-item" data-tab="settings" onclick="switchTab('settings',this)">
+        <svg class="nav-icon" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M10 2 L10 4 M10 16 L10 18 M2 10 L4 10 M16 10 L18 10 M4.6 4.6 L5.9 5.9 M14.1 14.1 L15.4 15.4 M4.6 15.4 L5.9 14.1 M14.1 5.9 L15.4 4.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Settings
+      </a>
+      <a class="nav-item" data-tab="askai" onclick="switchTab('askai',this)">
+        <svg class="nav-icon" viewBox="0 0 20 20">
+          <path d="M10 2C6.13 2 3 4.69 3 8c0 1.88.93 3.56 2.4 4.71L5 16l3.5-1.75C9 14.42 9.49 14.5 10 14.5c3.87 0 7-2.69 7-6S13.87 2 10 2Z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/>
+          <circle cx="7.5" cy="8" r="0.9" fill="currentColor"/>
+          <circle cx="10" cy="8" r="0.9" fill="currentColor"/>
+          <circle cx="12.5" cy="8" r="0.9" fill="currentColor"/>
+          <path d="M17 3 L18.5 1.5 M17 3 L15.5 1.5 M17 3 L17 1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+        </svg>
+        Ask AI
+      </a>
+    </nav>
+    <div class="ai-insight-card">
+      <div class="ai-insight-header">
+        <span>AI Insight</span>
+        <svg width="14" height="14" viewBox="0 0 14 14"><polygon points="7,1 9,5 13,5.5 10,8.5 10.8,13 7,10.8 3.2,13 4,8.5 1,5.5 5,5" fill="#00e5a0" opacity="0.9"/></svg>
+      </div>
+      <p class="ai-insight-text" id="aiInsightText">Market is bullish<br/>Momentum strong</p>
+      <canvas id="insightMiniChart" width="160" height="40"></canvas>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="mobile-toggle" id="mobileToggle" onclick="toggleSidebar()">
+        <svg viewBox="0 0 20 20" width="20" height="20"><rect x="2" y="4" width="16" height="2" rx="1" fill="currentColor"/><rect x="2" y="9" width="16" height="2" rx="1" fill="currentColor"/><rect x="2" y="14" width="16" height="2" rx="1" fill="currentColor"/></svg>
+      </button>
+      <!-- NAVBAR LOGO -->
+      <div style="display:flex;align-items:center;gap:8px;margin-right:auto;margin-left:4px;">
+        <img src="black.png" alt="TF" style="width:26px;height:26px;object-fit:contain;border-radius:5px;display:none;" id="topbarLogo"/>
+      </div>
+      <div class="topbar-right">
+        <div class="market-status"><span class="market-dot"></span><span>Markets Open</span></div>
+        <div class="theme-toggle-wrap" title="Toggle Light/Dark Mode">
+          <span class="theme-icon">☀️</span>
+          <div class="theme-toggle" id="themeToggle" onclick="toggleTheme()"><div class="theme-knob"></div></div>
+          <span class="theme-icon">🌙</span>
+        </div>
+        <button class="notif-btn" id="notifBtn" onclick="toggleNotif()">
+          <svg viewBox="0 0 20 20" width="18" height="18"><path d="M10 2 C7 2 5 5 5 8 L5 13 L3 15 L17 15 L15 13 L15 8 C15 5 13 2 10 2Z" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M8 15 Q8 18 10 18 Q12 18 12 15" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+          <span class="notif-badge" id="mainNotifBadge">2</span>
+        </button>
+        <button class="profile-btn" id="profileBtn" onclick="toggleProfile()">
+          <div class="profile-avatar">A</div>
+          <span class="profile-name" id="topbarName">Arjun</span>
+          <svg viewBox="0 0 10 6" width="10" height="6"><path d="M1 1 L5 5 L9 1" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT ROW -->
+    <div class="content-row">
+      <div class="pages-scroll">
+
+        <!-- OVERVIEW PAGE -->
+        <div class="page active" id="page-overview">
+          <div class="page-inner">
+            <section class="section">
+              <div class="section-header">
+                <h2 class="section-title">Live AI Signals</h2>
+                <button class="view-all-btn" onclick="switchTab('signals',document.querySelector('[data-tab=signals]'))">View All Signals →</button>
+              </div>
+              <div class="signal-cards-grid" id="signalCardsGrid"></div>
+            </section>
+            <div class="dual-row">
+              <section class="section copy-section">
+                <div class="section-header"><h2 class="section-title">Copy Trading</h2></div>
+                <div class="traders-table">
+                  <div class="traders-header"><span>Top Traders</span><button class="view-all-sm" onclick="switchTab('copytrading',document.querySelector('[data-tab=copytrading]'))">View All</button></div>
+                  <div class="trader-row" id="tr1">
+                    <div class="trader-rank gold">1</div><div class="trader-avatar">R</div>
+                    <div class="trader-info"><span class="trader-name">Rahul S.</span></div>
+                    <div class="trader-stats"><span class="trader-wr">78% Win Rate</span><span class="trader-ret green">+25.4% Return</span></div>
+                    <button class="copy-btn" onclick="toggleCopy(this,'tr1')">Copy</button>
+                  </div>
+                  <div class="trader-row" id="tr2">
+                    <div class="trader-rank silver">2</div><div class="trader-avatar purple">P</div>
+                    <div class="trader-info"><span class="trader-name">Priya K.</span></div>
+                    <div class="trader-stats"><span class="trader-wr">82% Win Rate</span><span class="trader-ret green">+31.2% Return</span></div>
+                    <button class="copy-btn" onclick="toggleCopy(this,'tr2')">Copy</button>
+                  </div>
+                  <div class="trader-row" id="tr3">
+                    <div class="trader-rank bronze">3</div><div class="trader-avatar blue">K</div>
+                    <div class="trader-info"><span class="trader-name">Karan M.</span></div>
+                    <div class="trader-stats"><span class="trader-wr">76% Win Rate</span><span class="trader-ret green">+18.7% Return</span></div>
+                    <button class="copy-btn" onclick="toggleCopy(this,'tr3')">Copy</button>
+                  </div>
+                </div>
+              </section>
+              <section class="section portfolio-section">
+                <div class="section-header"><h2 class="section-title">Portfolio Overview</h2></div>
+                <div class="portfolio-balances">
+                  <div><p class="bal-label">Total Balance</p><p class="bal-val" id="totalBalance">₹ 1,31,250.00</p></div>
+                  <div><p class="bal-label">Live P&amp;L</p><p class="bal-val green" id="pnlToday">+₹ 3,516.89</p></div>
+                </div>
+                <div class="portfolio-chart-wrap"><canvas id="portfolioChart"></canvas></div>
+                <div class="timeframe-tabs">
+                  <button class="tf-btn active" onclick="setTimeframe('1D',this)">1D</button>
+                  <button class="tf-btn" onclick="setTimeframe('1W',this)">1W</button>
+                  <button class="tf-btn" onclick="setTimeframe('1M',this)">1M</button>
+                  <button class="tf-btn" onclick="setTimeframe('3M',this)">3M</button>
+                  <button class="tf-btn" onclick="setTimeframe('1Y',this)">1Y</button>
+                  <button class="tf-btn" onclick="setTimeframe('ALL',this)">ALL</button>
+                </div>
+              </section>
+            </div>
+            <section class="bottom-stats">
+              <div class="bstat"><p class="bstat-label">Total Copies</p><p class="bstat-val" id="totalCopies">0</p><p class="bstat-sub">Active</p></div>
+              <div class="bstat"><p class="bstat-label">Active Capital</p><p class="bstat-val" id="activeCapitalDisplay">₹ 4,20,000</p></div>
+              <div class="bstat"><p class="bstat-label">Live P&amp;L</p><p class="bstat-val green" id="totalPnlDisplay">+₹ 0.00</p></div>
+              <div class="bstat"><p class="bstat-label">Day's P&amp;L</p><p class="bstat-val green" id="daysPnlDisplay">+₹ 3,516.89</p></div>
+              <div class="bstat"><p class="bstat-label">Win Rate</p><p class="bstat-val">79%</p></div>
+            </section>
+          </div>
+        </div>
+
+        <!-- SIGNALS PAGE -->
+        <div class="page" id="page-signals">
+          <div class="page-inner">
+            <div class="section-header">
+              <h2 class="section-title">All AI Signals</h2>
+              <select class="filter-select" id="signalFilter" onchange="filterSignals()">
+                <option value="all">All Signals</option>
+                <option value="buy">BUY Only</option>
+                <option value="sell">SELL Only</option>
+                <option value="NSE">NSE</option>
+                <option value="Crypto">Crypto</option>
+              </select>
+            </div>
+            <div class="signals-table-wrap">
+              <table class="signals-table">
+                <thead><tr><th>Symbol</th><th>Exchange</th><th>Price</th><th>Signal</th><th>Confidence</th><th>Risk</th><th>Change</th><th>Action</th></tr></thead>
+                <tbody id="signalsTableBody"></tbody>
+              </table>
+            </div>
+            <div class="signal-cards-grid full-grid" id="signalCardsGridFull"></div>
+          </div>
+        </div>
+
+        <!-- COPY TRADING PAGE -->
+        <div class="page" id="page-copytrading">
+          <div class="page-inner">
+            <div class="section-header">
+              <h2 class="section-title">Copy Trading</h2>
+              <div class="copy-stats-inline">
+                <span class="cs-tag">Active Copies: <b id="activeCopiesCount">0</b></span>
+                <span class="cs-tag">Capital Deployed: <b id="copyCapitalDeployed">₹0</b></span>
+              </div>
+            </div>
+            <div class="copy-grid" id="copyGrid"></div>
+            <section class="section" id="copiedPositionsSection" style="display:none;">
+              <div class="section-header">
+                <h2 class="section-title">Active Copied Positions</h2>
+                <span class="positions-count-badge" id="copiedPosCount">0 trades</span>
+              </div>
+              <div class="positions-table-wrap">
+                <table class="positions-table">
+                  <thead><tr><th>Trader</th><th>Symbol</th><th>Side</th><th>Qty</th><th>Entry</th><th>Current</th><th>Invested</th><th>Live P&amp;L</th><th>Status</th><th>Action</th></tr></thead>
+                  <tbody id="copiedPositionsBody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- PORTFOLIO PAGE -->
+        <div class="page" id="page-portfolio">
+          <div class="page-inner">
+            <div class="section-header"><h2 class="section-title">Portfolio</h2></div>
+            <div class="port-stat-row">
+              <div class="port-stat-card"><p class="psc-label">Total Value</p><p class="psc-val" id="portTotalValue">₹1,31,250</p></div>
+              <div class="port-stat-card"><p class="psc-label">Invested</p><p class="psc-val" id="portInvested">₹1,00,377</p></div>
+              <div class="port-stat-card"><p class="psc-label">Live P&amp;L</p><p class="psc-val green" id="portReturns">+₹30,873</p></div>
+              <div class="port-stat-card"><p class="psc-label">Returns %</p><p class="psc-val green" id="portReturnsPct">+7.89%</p></div>
+            </div>
+            <div class="dual-row">
+              <section class="section">
+                <div class="section-header"><h2 class="section-title">Allocation</h2></div>
+                <div style="position:relative;height:220px;"><canvas id="allocationChart"></canvas></div>
+                <div class="allocation-labels" id="allocationLabels"></div>
+              </section>
+              <section class="section">
+                <div class="section-header"><h2 class="section-title">Holdings</h2></div>
+                <div class="holdings-list" id="holdingsList"></div>
+              </section>
+            </div>
+            <section class="section" id="portfolioPositionsSection">
+              <div class="section-header">
+                <h2 class="section-title">Open Positions</h2>
+                <span class="positions-count-badge" id="positionsCountBadge">0 Open</span>
+              </div>
+              <div id="portfolioPositionsBody">
+                <div class="empty-positions"><div class="empty-pos-icon">📊</div><p>No open positions yet. Execute a buy order or start copy trading.</p></div>
+              </div>
+            </section>
+            <section class="section">
+              <div class="section-header"><h2 class="section-title">Performance History</h2></div>
+              <div style="position:relative;height:200px;"><canvas id="perfHistChart"></canvas></div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ANALYTICS PAGE -->
+        <div class="page" id="page-analytics">
+          <div class="page-inner">
+            <div class="section-header"><h2 class="section-title">Analytics</h2></div>
+            <div class="analytics-kpi-row">
+              <div class="akpi"><p class="akpi-label">Signal Accuracy</p><p class="akpi-val">84.3%</p><div class="akpi-bar"><div class="akpi-fill" style="width:84%"></div></div></div>
+              <div class="akpi"><p class="akpi-label">Avg. Return/Trade</p><p class="akpi-val green">+2.87%</p><div class="akpi-bar"><div class="akpi-fill green" style="width:60%"></div></div></div>
+              <div class="akpi"><p class="akpi-label">Max Drawdown</p><p class="akpi-val red">-4.1%</p><div class="akpi-bar"><div class="akpi-fill red" style="width:41%"></div></div></div>
+              <div class="akpi"><p class="akpi-label">Sharpe Ratio</p><p class="akpi-val">2.14</p><div class="akpi-bar"><div class="akpi-fill" style="width:71%"></div></div></div>
+            </div>
+            <div class="dual-row">
+              <section class="section">
+                <div class="section-header"><h2 class="section-title">Signal Distribution</h2></div>
+                <div style="position:relative;height:220px;"><canvas id="signalDistChart"></canvas></div>
+              </section>
+              <section class="section">
+                <div class="section-header"><h2 class="section-title">Win/Loss Ratio by Asset</h2></div>
+                <div style="position:relative;height:220px;"><canvas id="winLossChart"></canvas></div>
+              </section>
+            </div>
+            <section class="section">
+              <div class="section-header"><h2 class="section-title">Monthly P&amp;L</h2></div>
+              <div style="position:relative;height:200px;"><canvas id="monthlyPnlChart"></canvas></div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ALERTS PAGE -->
+        <div class="page" id="page-alerts">
+          <div class="page-inner">
+            <div class="section-header">
+              <h2 class="section-title">Alerts &amp; Activity Log</h2>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <select class="filter-select" id="alertTypeFilter" onchange="filterAlertLog()">
+                  <option value="all">All Activity</option>
+                  <option value="order">Orders</option>
+                  <option value="copy">Copy Trading</option>
+                  <option value="pnl">P&amp;L Updates</option>
+                  <option value="market">Market Alerts</option>
+                </select>
+                <button class="create-alert-btn" onclick="openCreateAlert()">+ Create Alert</button>
+              </div>
+            </div>
+            <section class="section" style="margin-bottom:20px;">
+              <div class="section-header" style="margin-bottom:12px;">
+                <h2 class="section-title" style="font-size:13px;">Live Activity Log</h2>
+                <button class="view-all-btn" onclick="clearActivityLog()" style="font-size:11px;color:var(--sell-color);border-color:rgba(255,77,109,0.3);">Clear Log</button>
+              </div>
+              <div class="activity-log" id="activityLog"><div class="activity-empty">No activity yet.</div></div>
+            </section>
+            <div class="alerts-list" id="alertsList"></div>
+          </div>
+          <div class="alert-form-overlay" id="alertFormOverlay" style="display:none;">
+            <div class="alert-form-card">
+              <div class="af-header"><span>Create New Alert</span><button onclick="closeCreateAlert()" class="notif-close">✕</button></div>
+              <div class="af-body">
+                <label class="af-label">Symbol</label>
+                <select class="af-input" id="af-symbol"><option>NIFTY</option><option>BANKNIFTY</option><option>BTCUSD</option><option>INFY</option><option>RELIANCE</option></select>
+                <label class="af-label">Condition</label>
+                <select class="af-input" id="af-cond"><option>Price Above</option><option>Price Below</option><option>AI Signal = BUY</option><option>AI Signal = SELL</option><option>Confidence &gt; 80%</option></select>
+                <label class="af-label">Value</label>
+                <input type="number" class="af-input" id="af-val" placeholder="e.g. 23000"/>
+                <label class="af-label">Notify via</label>
+                <div class="af-checks">
+                  <label><input type="checkbox" checked/> In-App</label>
+                  <label><input type="checkbox"/> Email</label>
+                  <label><input type="checkbox"/> SMS</label>
+                </div>
+                <button class="modal-action-btn buy-btn" onclick="saveAlert()" style="margin-top:16px;">Save Alert</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SETTINGS PAGE -->
+        <div class="page" id="page-settings">
+          <div class="page-inner">
+            <div class="section-header"><h2 class="section-title">Settings</h2></div>
+            <div class="settings-grid">
+              <section class="section settings-section">
+                <h3 class="settings-group-title">Profile</h3>
+                <div class="settings-field"><label>Display Name</label><input type="text" class="settings-input" id="settingsName" value="Arjun"/></div>
+                <div class="settings-field"><label>Email</label><input type="email" class="settings-input" id="settingsEmail" value="arjun@tradeai.in"/></div>
+                <div class="settings-field"><label>Phone</label><input type="tel" class="settings-input" id="settingsPhone" value="+91 98765 43210"/></div>
+                <div id="settingsSaveMsg" style="font-size:12px;color:var(--accent);margin-bottom:6px;display:none;">✓ Profile saved!</div>
+                <button class="settings-save-btn" onclick="saveProfile()">Save Profile</button>
+              </section>
+              <section class="section settings-section">
+                <h3 class="settings-group-title">Trading Preferences</h3>
+                <div class="settings-field toggle-field"><label>Auto-execute Signals</label><div class="toggle" id="tog1" onclick="toggleSwitch('tog1')"><div class="toggle-knob"></div></div></div>
+                <div class="settings-field toggle-field"><label>Paper Trading Mode</label><div class="toggle active" id="tog2" onclick="toggleSwitch('tog2')"><div class="toggle-knob"></div></div></div>
+                <div class="settings-field toggle-field"><label>AI Confidence Filter (&gt;70%)</label><div class="toggle active" id="tog3" onclick="toggleSwitch('tog3')"><div class="toggle-knob"></div></div></div>
+                <div class="settings-field"><label>Risk Profile</label><select class="settings-input"><option>Conservative</option><option selected>Moderate</option><option>Aggressive</option></select></div>
+              </section>
+              <section class="section settings-section">
+                <h3 class="settings-group-title">Notifications</h3>
+                <div class="settings-field toggle-field"><label>Signal Alerts</label><div class="toggle active" id="tog4" onclick="toggleSwitch('tog4')"><div class="toggle-knob"></div></div></div>
+                <div class="settings-field toggle-field"><label>P&amp;L Updates</label><div class="toggle active" id="tog5" onclick="toggleSwitch('tog5')"><div class="toggle-knob"></div></div></div>
+                <div class="settings-field toggle-field"><label>Email Digest</label><div class="toggle" id="tog6" onclick="toggleSwitch('tog6')"><div class="toggle-knob"></div></div></div>
+                <div class="settings-field toggle-field"><label>SMS Alerts</label><div class="toggle" id="tog7" onclick="toggleSwitch('tog7')"><div class="toggle-knob"></div></div></div>
+              </section>
+              <section class="section settings-section">
+                <h3 class="settings-group-title">Security</h3>
+                <div class="settings-field"><label>Current Password</label><input type="password" class="settings-input" id="secOldPw" placeholder="••••••••"/></div>
+                <div class="settings-field"><label>New Password</label><input type="password" class="settings-input" id="secNewPw" placeholder="••••••••"/></div>
+                <div class="settings-field toggle-field"><label>Two-Factor Auth</label><div class="toggle active" id="tog8" onclick="toggleSwitch('tog8')"><div class="toggle-knob"></div></div></div>
+                <div id="secPwMsg" style="font-size:12px;margin-bottom:6px;display:none;"></div>
+                <button class="settings-save-btn" onclick="savePasswordFromSettings()">Update Password</button>
+              </section>
+            </div>
+            <div class="settings-danger-zone">
+              <h3 class="settings-group-title red">Danger Zone</h3>
+              <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">These actions are irreversible.</p>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                <button class="danger-btn" onclick="resetPortfolio()">Reset Portfolio</button>
+                <button class="danger-btn" onclick="clearAllAlerts()">Clear All Alerts</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ASK AI PAGE — New embedded widget -->
+        <div class="page" id="page-askai">
+          <div class="page-inner">
+            <div class="askai-widget">
+              <!-- Header -->
+              <div class="askai-header">
+                <div class="askai-header-icon">
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                    <circle cx="10" cy="9" r="6" stroke="#00e5a0" stroke-width="1.6"/>
+                    <path d="M7 8.5 Q10 6 13 8.5 Q10 11 7 8.5Z" fill="#00e5a0" opacity="0.85"/>
+                    <line x1="10" y1="15" x2="10" y2="18" stroke="#00e5a0" stroke-width="1.5" stroke-linecap="round"/>
+                    <circle cx="10" cy="18.8" r="0.9" fill="#00e5a0"/>
+                  </svg>
+                </div>
+                <div class="askai-header-text">
+                  <h2>Ask AI</h2>
+                  <p>NSE · BSE · Crypto · Signals · Strategy</p>
+                </div>
+                <div class="askai-live-badge"><span class="askai-live-dot"></span>Live</div>
+              </div>
+
+              <!-- Suggestion chips -->
+              <div class="askai-chips" id="askaiChips">
+                <button class="askai-chip" onclick="askaiUseChip(this)">Outlook for Reliance?</button>
+                <button class="askai-chip" onclick="askaiUseChip(this)">NIFTY 50 momentum</button>
+                <button class="askai-chip" onclick="askaiUseChip(this)">Best defensive stocks?</button>
+                <button class="askai-chip" onclick="askaiUseChip(this)">What is a BUY signal confidence score?</button>
+                <button class="askai-chip" onclick="askaiUseChip(this)">NSE vs BSE difference?</button>
+                <button class="askai-chip" onclick="askaiUseChip(this)">Copy trading risks?</button>
+              </div>
+
+              <!-- Messages -->
+              <div class="askai-messages" id="askaiMessages">
+                <div class="askai-msg bot">
+                  <div class="askai-av">
+                    <svg width="14" height="14" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="9" r="6" stroke="#00e5a0" stroke-width="1.6"/><path d="M7 8.5 Q10 6 13 8.5 Q10 11 7 8.5Z" fill="#00e5a0" opacity="0.85"/></svg>
+                  </div>
+                  <div class="askai-bubble">
+                    <p>Hey! I'm your TradeAI assistant. Ask me anything about NSE/BSE stocks, F&amp;O, signals, crypto, or trading strategy. 📈</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Input -->
+              <div class="askai-input-bar">
+                <input
+                  id="askaiInput"
+                  class="askai-input"
+                  placeholder="Ask about any stock, signal, or strategy…"
+                  onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();askaiSend()}"
+                  autocomplete="off"
+                />
+                <button class="askai-send-btn" id="askaiSendBtn" onclick="askaiSend()">
+                  <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+                    <path d="M3 10 L17 10 M12 5 L17 10 L12 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="askai-hint">Press Enter to send · Powered by Claude</div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end pages-scroll -->
+
+      <!-- LIVE NEWS PANEL -->
+      <aside class="news-panel" id="newsPanel">
+        <div class="news-panel-header">
+          <div class="news-header-title">
+            <span class="news-live-dot"></span>
+            <span>Live News</span>
+          </div>
+          <span class="news-refresh-time" id="newsRefreshTime">Updating...</span>
+        </div>
+        <div class="news-feed" id="newsFeed">
+          <div class="news-loading">Loading news...</div>
+        </div>
+      </aside>
+
+    </div><!-- end content-row -->
+  </main>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="script.js"></script>
+</body>
+</html>
