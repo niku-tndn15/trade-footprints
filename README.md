@@ -1,17 +1,17 @@
-﻿# Trade Footprints
+# Trade Footprints
 
 <div align="center">
 
 ![Trade Footprints Dashboard](images/image1.png)
 
-**AI-Powered Indian Market Dashboard â€” NSE Â· BSE Â· Crypto**
+**AI-Powered Indian Market Dashboard -- NSE · BSE · Crypto**
 
 ![Version](https://img.shields.io/badge/version-v5-00e5a0?style=flat-square&labelColor=0e1219)
 ![Stack](https://img.shields.io/badge/stack-HTML%20%2F%20CSS%20%2F%20JS-3d9eff?style=flat-square&labelColor=0e1219)
 ![Storage](https://img.shields.io/badge/storage-localStorage-a78bfa?style=flat-square&labelColor=0e1219)
 ![No Build](https://img.shields.io/badge/build-none%20required-00e5a0?style=flat-square&labelColor=0e1219)
 
-> Open `login.html` in a browser. That's it â€” no backend, no npm, no config.
+> Open `login.html` in a browser. That's it -- no backend, no npm, no config.
 
 </div>
 
@@ -29,22 +29,22 @@
 
 ## Pages
 
-### âš¡ Overview
+### Overview
 ![Overview](images/image1.png)
-Capital summary Â· Top 4 AI signals with live candlestick charts Â· Top traders snapshot Â· Portfolio P&L chart Â· Live news feed Â· Bottom stats bar
+Capital summary · Top 4 AI signals with live candlestick charts · Top traders snapshot · Portfolio P&L chart · Live news feed · Bottom stats bar
 
 ---
 
-### ðŸ“¡ AI Signals
-![Signals](images/image1.png)
+### AI Signals
+![Signals](images/image2.png)
 8 instruments across NSE and Crypto in a sortable table and full signal cards. Each card has a streaming candlestick chart, AI confidence score, risk bar, and a BUY/SELL order modal with configurable Loss % and Profit % auto square-off.
 
-**Instruments:** `NIFTY` Â· `BANKNIFTY` Â· `BTCUSD` Â· `INFY` Â· `RELIANCE` Â· `ETHUSDT` Â· `HDFCBANK` Â· `TATAMOTOR`
+**Instruments:** `NIFTY` · `BANKNIFTY` · `BTCUSD` · `INFY` · `RELIANCE` · `ETHUSDT` · `HDFCBANK` · `TATAMOTOR`
 
 ---
 
-### ðŸ‘¥ Copy Trading
-![Copy Trading](images/image1.png)
+### Copy Trading
+![Copy Trading](images/image3.png)
 Follow 6 ranked traders. Set a copy % per trader. View all active copied positions with live P&L. Exit all of a trader's positions in one click.
 
 | Trader | Specialty | Win Rate | Avg RR |
@@ -58,27 +58,27 @@ Follow 6 ranked traders. Set a copy % per trader. View all active copied positio
 
 ---
 
-### ðŸ“Š Portfolio
-![Portfolio](images/image1.png)
-Allocation donut chart Â· 5-holding breakdown Â· Open positions table with live P&L Â· Square-off controls Â· Portfolio stats (Total Value, Invested, Returns %)
+### Portfolio
+![Portfolio](images/image4.png)
+Allocation donut chart · 5-holding breakdown · Open positions table with live P&L · Square-off controls · Portfolio stats (Total Value, Invested, Returns %)
 
 ---
 
-### ðŸ”” Alerts & Activity
-![Alerts](images/image1.png)
+### Alerts & Activity
+![Alerts](images/image5.png)
 Create price and signal alerts. Delete individual alerts or clear all. Live activity log capturing trade events, auto-square-offs, and market alerts. Capped at 120 entries.
 
 ---
 
-### âš™ï¸ Settings
-![Settings](images/image1.png)
-Profile editor Â· Trading preferences Â· Notification toggles Â· Password change Â· Danger Zone with **Reset Portfolio** and **Clear All Alerts**
+### Settings
+![Settings](images/image6.png)
+Profile editor · Trading preferences · Notification toggles · Password change · Danger Zone with **Reset Portfolio** and **Clear All Alerts**
 
 ---
 
-### ðŸ¤– Ask AI
-![Ask AI](images/image1.png)
-Chat interface with 6 persistent quick-chips. Matches questions against a local Q&A knowledge base first â€” no API call, no latency. Falls back to a live LLM for everything else.
+### Ask AI
+![Ask AI](images/image7.png)
+Chat interface with 6 persistent quick-chips. Matches questions against a local Q&A knowledge base first -- no API call, no latency. Falls back to a live LLM for everything else.
 
 ---
 
@@ -86,45 +86,43 @@ Chat interface with 6 persistent quick-chips. Matches questions against a local 
 
 ```
 trade-footprints/
-â”œâ”€â”€ login.html       # Entry point â€” password gate
-â”œâ”€â”€ index.html       # Main app shell â€” all 8 pages + modals (729 lines)
-â”œâ”€â”€ style.css        # Design system â€” dark/light themes, components (867 lines)
-â”œâ”€â”€ script.js        # All logic â€” state, charts, trading engine, Ask AI (1,698 lines)
-â”œâ”€â”€ Q_A.docx         # Source knowledge base for Ask AI
-â””â”€â”€ black.png        # Logo â€” login card + topbar
+├── login.html       # Entry point -- password gate
+├── index.html       # Main app shell -- all 8 pages + modals
+├── style.css        # Design system -- dark/light themes, components
+├── script.js        # All logic -- state, charts, trading engine, Ask AI
+└── black.png        # Logo -- login card + topbar
 ```
 
-| File | Purpose | Lines |
-|------|---------|-------|
-| `login.html` | Password gate. Checks `tai_loggedin`; skips to dashboard if already authenticated | 122 |
-| `index.html` | All 8 page layouts, Ask AI inline styles, sidebar, topbar, modals, chart canvases | 729 |
-| `style.css` | CSS variables, dark/light themes, components, responsive breakpoints, animations | 867 |
-| `script.js` | AppState, signal data, live price engine, order execution, copy trading, charts, Ask AI | 1,698 |
-| `Q_A.docx` | 6 Q&A pairs baked into `_QA_KB` in script.js | â€” |
-| `black.png` | App logo | â€” |
+| File | Purpose |
+|------|---------|
+| `login.html` | Password gate. Checks `tai_loggedin`; skips to dashboard if already authenticated |
+| `index.html` | All 8 page layouts, Ask AI inline styles, sidebar, topbar, modals, chart canvases |
+| `style.css` | CSS variables, dark/light themes, components, responsive breakpoints, animations |
+| `script.js` | AppState, signal data, live price engine, order execution, copy trading, charts, Ask AI |
+| `black.png` | App logo |
 
 ---
 
 ## Ask AI
 
-Two-layer answer system â€” fast local lookup first, live AI fallback second.
+Two-layer answer system -- fast local lookup first, live AI fallback second.
 
 ```
 User question
-     â”‚
-     â–¼
-_askaiMatchQA()  â”€â”€â”€â”€ keyword match? â”€â”€â”€â”€ YES â”€â”€â–¶  Return exact Q_A.docx answer
-     â”‚
+     |
+     v
+_askaiMatchQA()  ---- keyword match? ---- YES ---> Return exact Q&A answer
+     |
     NO
-     â”‚
-     â–¼
-POST http://192.168.192.50:4000/v1/chat/completions
-     â”‚
-     â–¼
-LLM response (OpenAI-compatible format)
+     |
+     v
+POST /v1/chat/completions  (OpenAI-compatible LLM)
+     |
+     v
+LLM response
 ```
 
-### Knowledge Base (from `Q_A.docx`)
+### Knowledge Base
 
 | Question | Triggers on |
 |----------|-------------|
@@ -138,10 +136,9 @@ LLM response (OpenAI-compatible format)
 ### API Config
 
 ```
-Base URL  â†’  http://192.168.192.50:4000/v1
-Endpoint  â†’  /v1/chat/completions
-Model     â†’  claude-sonnet-4-20250514
-Format    â†’  OpenAI-compatible
+Base URL  ->  http://your-llm-host/v1
+Endpoint  ->  /v1/chat/completions
+Format    ->  OpenAI-compatible
 ```
 
 ---
@@ -153,7 +150,7 @@ Format    â†’  OpenAI-compatible
 | | |
 |--|--|
 | **Default password** | `arjun123` |
-| **Change via** | Settings â†’ Security or Profile modal |
+| **Change via** | Settings -> Security or Profile modal |
 | **Min length** | 6 characters |
 | **Stored in** | `tai_password` (localStorage) |
 
@@ -161,20 +158,20 @@ Format    â†’  OpenAI-compatible
 
 | Key | Contents |
 |-----|----------|
-| `tai_loggedin` | Session flag â€” `"1"` when logged in, removed on sign-out |
+| `tai_loggedin` | Session flag -- `"1"` when logged in, removed on sign-out |
 | `tai_v5` | Full app state: capital, positions, copy positions, activity log, profile, theme, toggles |
-| `tai_password` | Current password â€” only present if changed from default |
-| `tai_theme` | `"dark"` or `"light"` â€” synced across login and dashboard |
-| `tai_alerts` | Alert list as JSON array â€” stores `[]` when cleared (not removed) |
+| `tai_password` | Current password -- only present if changed from default |
+| `tai_theme` | `"dark"` or `"light"` -- synced across login and dashboard |
+| `tai_alerts` | Alert list as JSON array -- stores `[]` when cleared (not removed) |
 
 ### Starting State
 
 | | |
 |--|--|
-| **Active Capital** | â‚¹4,20,000 |
+| **Active Capital** | Rs. 4,20,000 |
 | **Positions** | `[]` empty |
 | **Default theme** | `dark` |
-| **Reset via** | Settings â†’ Danger Zone â†’ Reset Portfolio |
+| **Reset via** | Settings -> Danger Zone -> Reset Portfolio |
 
 ---
 
@@ -182,18 +179,17 @@ Format    â†’  OpenAI-compatible
 
 | | |
 |--|--|
-| ðŸ“¡ **Simulated prices** | Client-side tick engine fluctuates prices every ~1.2s. No real market feed. |
-| ðŸ”„ **Auto square-off** | Positions close automatically when P&L breaches the Loss % or Profit % set at order time. |
-| ðŸ’¾ **No build step** | Zero dependencies, zero npm. Works from filesystem or any static host. |
-| ðŸŒ— **Dark / Light theme** | Toggle in topbar. Persists across sessions and applies on login page. |
-| ðŸ“‹ **Activity log cap** | Capped at 120 entries â€” oldest dropped automatically. |
-| ðŸ“± **Mobile responsive** | Sidebar collapses on narrow screens. All pages reflow for mobile. |
+| **Simulated prices** | Client-side tick engine fluctuates prices every ~1.2s. No real market feed. |
+| **Auto square-off** | Positions close automatically when P&L breaches the Loss % or Profit % set at order time. |
+| **No build step** | Zero dependencies, zero npm. Works from filesystem or any static host. |
+| **Dark / Light theme** | Toggle in topbar. Persists across sessions and applies on login page. |
+| **Activity log cap** | Capped at 120 entries -- oldest dropped automatically. |
+| **Mobile responsive** | Sidebar collapses on narrow screens. All pages reflow for mobile. |
 
 ---
 
 <div align="center">
 
-Trade Footprints &mdash; **AI Signals Â· Smarter Trades Â· Copy Success**
+Trade Footprints -- **AI Signals · Smarter Trades · Copy Success**
 
 </div>
-
